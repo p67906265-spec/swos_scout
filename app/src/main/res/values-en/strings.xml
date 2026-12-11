@@ -52,13 +52,13 @@
     <string name="menu_team_none">Not selected</string>
     <string name="menu_compare">Compare players</string>
     <string name="menu_compare_sub">Your player to replace versus a target</string>
-    <string name="menu_csv">Load CSV</string>
+    <string name="menu_csv">Load database (Excel or CSV)</string>
     <string name="csv_source">Database: %1$s (%2$d players)</string>
     <string name="csv_builtin">built-in</string>
     <string name="csv_custom">your file</string>
     <string name="csv_reset">Back to built-in database</string>
-    <string name="csv_hint">Columns read by name: player, club, country, position, P, V, H, T, C, S, F, key_skills, price, value_k, nationality. Comma or semicolon separator.</string>
-    <string name="csv_ok">CSV loaded: %1$d players.</string>
+    <string name="csv_hint">Reads the “players” sheet of an Excel file (.xlsx) such as swos-database, or a CSV. Columns read by name: name, pos, nat, PA, VE, HE, TA, CO, SP, FI, GK, value, stars, team, league, type.</string>
+    <string name="csv_ok">Database loaded: %1$d players.</string>
     <string name="csv_bad">Invalid file: no readable players.</string>
     <string name="menu_language">Language</string>
     <string name="menu_theme">Theme</string>
@@ -99,4 +99,11 @@
     <string name="picker_search">Search by name</string>
     <string name="picker_mine_title">Choose your player</string>
     <string name="picker_scout_title">Choose the target</string>
+    <string name="skill_gk">Goalkeeping (GK)</string>
+    <string name="sort_stars">Stars</string>
+    <string name="sec_type">Team type</string>
+    <string name="type_club">Clubs</string>
+    <string name="type_national">National teams</string>
+    <string name="sec_stars">Minimum stars</string>
+    <string name="csv_importing">Importing, this may take a few seconds...</string>
 </resources>

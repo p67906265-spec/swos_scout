@@ -103,25 +103,27 @@ fun FilterScreen(vm: MainViewModel, onClose: () -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
-            SectionTitle(stringResource(R.string.sec_key))
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                SKILL_CODES.forEachIndexed { i, c ->
-                    FilterChip(
-                        selected = c in f.keySkills,
-                        onClick = {
-                            val cur = vm.filters
-                            vm.updateFilters(
-                                cur.copy(
-                                    keySkills = if (c in cur.keySkills) cur.keySkills - c
-                                    else cur.keySkills + c
+            if (vm.hasKeySkills) {
+                SectionTitle(stringResource(R.string.sec_key))
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    SKILL_CODES.forEachIndexed { i, c ->
+                        FilterChip(
+                            selected = c in f.keySkills,
+                            onClick = {
+                                val cur = vm.filters
+                                vm.updateFilters(
+                                    cur.copy(
+                                        keySkills = if (c in cur.keySkills) cur.keySkills - c
+                                        else cur.keySkills + c
+                                    )
                                 )
-                            )
-                        },
-                        label = { Text("$c ${skillNames[i]}") }
-                    )
+                            },
+                            label = { Text("$c ${skillNames[i]}") }
+                        )
+                    }
                 }
             }
 
@@ -133,6 +135,56 @@ fun FilterScreen(vm: MainViewModel, onClose: () -> Unit) {
                         cur.copy(skillRanges = cur.skillRanges.toMutableList().also { it[i] = r })
                     )
                 }
+            }
+
+            SectionTitle(stringResource(R.string.sec_type))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilterChip(
+                    selected = f.type == TYPE_CLUB,
+                    onClick = {
+                        val cur = vm.filters
+                        vm.updateFilters(cur.copy(type = if (cur.type == TYPE_CLUB) null else TYPE_CLUB))
+                    },
+                    label = { Text(stringResource(R.string.type_club)) }
+                )
+                FilterChip(
+                    selected = f.type == TYPE_NATIONAL,
+                    onClick = {
+                        val cur = vm.filters
+                        vm.updateFilters(cur.copy(type = if (cur.type == TYPE_NATIONAL) null else TYPE_NATIONAL))
+                    },
+                    label = { Text(stringResource(R.string.type_national)) }
+                )
+            }
+
+            SectionTitle(stringResource(R.string.sec_stars))
+            LevelRow(stringResource(R.string.level_min), f.minStars, 5) { v ->
+                vm.updateFilters(vm.filters.copy(minStars = v))
+            }
+
+            SectionTitle(stringResource(R.string.skill_gk))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                OutlinedTextField(
+                    value = f.gkMin,
+                    onValueChange = { t ->
+                        vm.updateFilters(vm.filters.copy(gkMin = t.filter { it.isDigit() }.take(2)))
+                    },
+                    label = { Text(stringResource(R.string.level_min)) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    modifier = Modifier.weight(1f)
+                )
+                Spacer(Modifier.width(8.dp))
+                OutlinedTextField(
+                    value = f.gkMax,
+                    onValueChange = { t ->
+                        vm.updateFilters(vm.filters.copy(gkMax = t.filter { it.isDigit() }.take(2)))
+                    },
+                    label = { Text(stringResource(R.string.level_max)) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    modifier = Modifier.weight(1f)
+                )
             }
 
             SectionTitle(stringResource(R.string.sec_value))
@@ -213,10 +265,10 @@ fun SkillRange(label: String, range: IntRange, onChange: (IntRange) -> Unit) {
 }
 
 @Composable
-fun LevelRow(title: String, selected: Int, onPick: (Int) -> Unit) {
+fun LevelRow(title: String, selected: Int, maxValue: Int = 7, onPick: (Int) -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(title, Modifier.width(36.dp), style = MaterialTheme.typography.bodySmall)
-        for (v in 0..7) {
+        for (v in 0..maxValue) {
             val isSel = v == selected
             Box(
                 modifier = Modifier

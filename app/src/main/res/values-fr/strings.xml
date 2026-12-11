@@ -52,13 +52,13 @@
     <string name="menu_team_none">Non sélectionnée</string>
     <string name="menu_compare">Comparer des joueurs</string>
     <string name="menu_compare_sub">Votre joueur à remplacer face à un candidat</string>
-    <string name="menu_csv">Charger un CSV</string>
+    <string name="menu_csv">Charger une base (Excel ou CSV)</string>
     <string name="csv_source">Base de données : %1$s (%2$d joueurs)</string>
     <string name="csv_builtin">intégrée</string>
     <string name="csv_custom">votre fichier</string>
     <string name="csv_reset">Revenir à la base intégrée</string>
-    <string name="csv_hint">Colonnes lues par nom : player, club, country, position, P, V, H, T, C, S, F, key_skills, price, value_k, nationality. Séparateur virgule ou point-virgule.</string>
-    <string name="csv_ok">CSV chargé : %1$d joueurs.</string>
+    <string name="csv_hint">Lit la feuille « players » d\'un fichier Excel (.xlsx) comme swos-database, ou un CSV. Colonnes lues par nom : name, pos, nat, PA, VE, HE, TA, CO, SP, FI, GK, value, stars, team, league, type.</string>
+    <string name="csv_ok">Base chargée : %1$d joueurs.</string>
     <string name="csv_bad">Fichier non valide : aucun joueur lisible.</string>
     <string name="menu_language">Langue</string>
     <string name="menu_theme">Thème</string>
@@ -99,4 +99,11 @@
     <string name="picker_search">Rechercher par nom</string>
     <string name="picker_mine_title">Choisissez votre joueur</string>
     <string name="picker_scout_title">Choisissez le candidat</string>
+    <string name="skill_gk">Gardien (GK)</string>
+    <string name="sort_stars">Étoiles</string>
+    <string name="sec_type">Type d\'équipe</string>
+    <string name="type_club">Clubs</string>
+    <string name="type_national">Sélections</string>
+    <string name="sec_stars">Étoiles minimum</string>
+    <string name="csv_importing">Importation en cours, cela peut prendre quelques secondes...</string>
 </resources>

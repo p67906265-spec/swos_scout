@@ -62,4 +62,10 @@ class UserData(context: Context) {
         if (key == null) prefs.edit().remove("team").apply()
         else prefs.edit().putString("team", key).apply()
     }
+
+    fun loadDbVersion(): String = prefs.getString("dbversion", "") ?: ""
+
+    fun saveDbVersion(version: String) {
+        prefs.edit().putString("dbversion", version).apply()
+    }
 }

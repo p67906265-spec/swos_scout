@@ -180,7 +180,10 @@ fun CompareBody(a: Player, b: Player, vm: MainViewModel) {
     Column(Modifier.fillMaxWidth()) {
         SectionTitle(stringResource(R.string.compare_skills))
         SKILL_CODES.forEachIndexed { i, c ->
-            SkillCompareRow(c, names[i], a.skills[i], b.skills[i])
+            SkillCompareRow(c.toString(), names[i], a.skills[i], b.skills[i])
+        }
+        if (a.position == "G" || b.position == "G") {
+            SkillCompareRow("GK", stringResource(R.string.skill_gk), a.gk, b.gk, GK_MAX)
         }
 
         SectionTitle(stringResource(R.string.compare_summary))
@@ -218,7 +221,7 @@ fun deltaColor(d: Int, higherIsBetter: Boolean): Color = when {
 }
 
 @Composable
-fun SkillCompareRow(code: Char, name: String, a: Int, b: Int) {
+fun SkillCompareRow(code: String, name: String, a: Int, b: Int, maxValue: Int = 7) {
     val d = b - a
     Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
         Row(Modifier.fillMaxWidth()) {
@@ -250,7 +253,7 @@ fun SkillCompareRow(code: Char, name: String, a: Int, b: Int) {
                     if (a > 0) {
                         Box(
                             Modifier
-                                .fillMaxWidth(a / 7f)
+                                .fillMaxWidth((a / maxValue.toFloat()).coerceIn(0f, 1f))
                                 .fillMaxHeight()
                                 .background(Neon.cyan, RoundedCornerShape(3.dp))
                         )
@@ -267,7 +270,7 @@ fun SkillCompareRow(code: Char, name: String, a: Int, b: Int) {
                     if (b > 0) {
                         Box(
                             Modifier
-                                .fillMaxWidth(b / 7f)
+                                .fillMaxWidth((b / maxValue.toFloat()).coerceIn(0f, 1f))
                                 .fillMaxHeight()
                                 .background(Neon.pink, RoundedCornerShape(3.dp))
                         )

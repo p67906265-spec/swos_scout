@@ -221,7 +221,10 @@ fun TeamCompareBody(a: TeamStats, b: TeamStats) {
 
         SectionTitle(stringResource(R.string.tcmp_skill_avg))
         SKILL_CODES.forEachIndexed { i, c ->
-            AvgCompareRow(c, names[i], a.skillAvg[i], b.skillAvg[i])
+            AvgCompareRow(c.toString(), names[i], a.skillAvg[i], b.skillAvg[i])
+        }
+        if ((a.roleCount["G"] ?: 0) > 0 || (b.roleCount["G"] ?: 0) > 0) {
+            AvgCompareRow("GK", stringResource(R.string.skill_gk), a.gkAvg, b.gkAvg, GK_MAX.toDouble())
         }
 
         SectionTitle(stringResource(R.string.tcmp_roles))
@@ -231,13 +234,12 @@ fun TeamCompareBody(a: TeamStats, b: TeamStats) {
             if (na > 0 || nb > 0) {
                 val avA = a.roleAvg[pos] ?: 0.0
                 val avB = b.roleAvg[pos] ?: 0.0
-                val isG = pos == "G"
-                val comparable = !isG && na > 0 && nb > 0
+                val comparable = na > 0 && nb > 0
                 val d = avB - avA
                 SummaryRow(
                     label = pos,
-                    left = if (isG || na == 0) "$na" else "$na · ${fmt1(avA)}",
-                    right = if (isG || nb == 0) "$nb" else "$nb · ${fmt1(avB)}",
+                    left = if (na == 0) "$na" else "$na · ${fmt1(avA)}",
+                    right = if (nb == 0) "$nb" else "$nb · ${fmt1(avB)}",
                     delta = if (comparable) signed1(d) else "",
                     deltaColor = if (comparable) deltaColor(Math.round(d * 10).toInt(), true) else neutral
                 )
@@ -247,10 +249,10 @@ fun TeamCompareBody(a: TeamStats, b: TeamStats) {
 }
 
 @Composable
-fun AvgCompareRow(code: Char, name: String, a: Double, b: Double) {
+fun AvgCompareRow(code: String, name: String, a: Double, b: Double, maxValue: Double = 7.0) {
     val d = b - a
-    val fa = (a / 7.0).toFloat().coerceIn(0f, 1f)
-    val fb = (b / 7.0).toFloat().coerceIn(0f, 1f)
+    val fa = (a / maxValue).toFloat().coerceIn(0f, 1f)
+    val fb = (b / maxValue).toFloat().coerceIn(0f, 1f)
     Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
         Row(Modifier.fillMaxWidth()) {
             Text("$code · $name", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)

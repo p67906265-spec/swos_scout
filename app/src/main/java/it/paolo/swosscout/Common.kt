@@ -150,15 +150,20 @@ fun PlayerCard(
                 }
             }
             Spacer(Modifier.height(10.dp))
-            Row(Modifier.fillMaxWidth()) {
-                SKILL_CODES.forEachIndexed { i, c ->
-                    SkillBar(c, p.skills[i], Modifier.weight(1f))
+            if (p.position == "G") {
+                GkBar(p.gk)
+            } else {
+                Row(Modifier.fillMaxWidth()) {
+                    SKILL_CODES.forEachIndexed { i, c ->
+                        SkillBar(c, p.skills[i], Modifier.weight(1f))
+                    }
                 }
             }
             Spacer(Modifier.height(8.dp))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    stringResource(R.string.tot_label, p.total),
+                    stringResource(R.string.tot_label, p.total) +
+                        (if (p.stars > 0.0) " · " + fmt1(p.stars) + "★" else ""),
                     fontFamily = FontFamily.Monospace,
                     style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier.weight(1f)
@@ -478,4 +483,50 @@ fun ClubPickerDialog(
             }
         }
     )
+}
+
+/** Abilità portiere (GK): una barra orizzontale al posto delle 7 abilità di movimento. */
+@Composable
+fun GkBar(value: Int) {
+    val color = when {
+        value >= 25 -> Neon.pink
+        value >= 15 -> Neon.green
+        value >= 1 -> Neon.cyan
+        else -> MaterialTheme.colorScheme.outline
+    }
+    Row(
+        Modifier.fillMaxWidth().padding(vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            "GK",
+            fontSize = 12.sp,
+            fontFamily = FontFamily.Monospace,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(Modifier.width(8.dp))
+        Box(
+            Modifier
+                .weight(1f)
+                .height(14.dp)
+                .clip(RoundedCornerShape(7.dp))
+                .background(MaterialTheme.colorScheme.surfaceVariant)
+        ) {
+            if (value > 0) {
+                Box(
+                    Modifier
+                        .fillMaxWidth((value / GK_MAX.toFloat()).coerceIn(0f, 1f))
+                        .fillMaxHeight()
+                        .background(color)
+                )
+            }
+        }
+        Spacer(Modifier.width(8.dp))
+        Text(
+            value.toString(),
+            fontWeight = FontWeight.Bold,
+            fontSize = 16.sp,
+            color = color
+        )
+    }
 }

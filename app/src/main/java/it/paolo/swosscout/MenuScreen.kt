@@ -22,6 +22,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -74,9 +75,22 @@ fun MenuScreen(
                     R.string.csv_source,
                     stringResource(if (vm.usingCustomCsv) R.string.csv_custom else R.string.csv_builtin),
                     vm.totalPlayers
-                ),
+                ) + (if (vm.dataVersion.isNotEmpty()) " · v" + vm.dataVersion else ""),
                 onClick = { launcher.launch(arrayOf("*/*")) }
             )
+            if (vm.importing) {
+                Text(
+                    stringResource(R.string.csv_importing),
+                    color = Neon.cyan,
+                    fontFamily = FontFamily.Monospace,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp)
+                )
+                LinearProgressIndicator(
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                    color = Neon.cyan
+                )
+            }
             Text(
                 stringResource(R.string.csv_hint),
                 style = MaterialTheme.typography.bodySmall,

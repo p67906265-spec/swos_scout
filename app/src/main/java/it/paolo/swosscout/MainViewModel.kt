@@ -35,6 +35,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         private set
     var usingCustomCsv by mutableStateOf(false)
         private set
+    var dataVersion by mutableStateOf("")
+        private set
+    var hasKeySkills by mutableStateOf(false)
+        private set
+    var importing by mutableStateOf(false)
+        private set
     var importStatus by mutableStateOf<ImportStatus?>(null)
         private set
 
@@ -101,20 +107,30 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     useCustom = list.isNotEmpty()
                     if (!useCustom) custom.delete()
                 }
-                if (!useCustom) {
+                val version: String
+                if (useCustom) {
+                    version = userData.loadDbVersion()
+                } else {
                     list = withContext(Dispatchers.IO) {
                         appContext.assets.open("players.csv").use { parseCsv(it) }
                     }
+                    version = withContext(Dispatchers.IO) {
+                        try {
+                            appContext.assets.open("db_version.txt").bufferedReader().use { it.readText().trim() }
+                        } catch (e: Exception) {
+                            ""
+                        }
+                    }
                 }
-                applyData(list, useCustom)
+                applyData(list, useCustom, version)
             } catch (e: Exception) {
-                error = e.message ?: "CSV error"
+                error = e.message ?: "Database error"
                 loading = false
             }
         }
     }
 
-    private suspend fun applyData(list: List<Player>, custom: Boolean) {
+    private suspend fun applyData(list: List<Player>, custom: Boolean, version: String) {
         val prepared = withContext(Dispatchers.Default) {
             Triple(
                 list.map { it.country }.distinct().sorted(),
@@ -130,6 +146,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         nationalities = prepared.second
         clubs = prepared.third
         usingCustomCsv = custom
+        dataVersion = version
+        hasKeySkills = list.any { it.keySkills.isNotEmpty() }
+        migrateUserData(list)
         loading = false
         recomputeTeam()
         compareMine = null
@@ -137,39 +156,98 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         refilter(0)
     }
 
-    /** Carica un CSV scelto dall'utente; se valido lo salva e sostituisce il database. */
+    /**
+     * Con un database diverso gli identificativi possono cambiare (es. "ENG|ARSENAL|..." diventa
+     * "ENGLAND|ARSENAL|..."): ritrovo preferiti, valori modificati e squadra dal resto della chiave.
+     */
+    private fun migrateUserData(list: List<Player>) {
+        val ids = HashSet<String>(list.size * 2)
+        val bySuffix = HashMap<String, String>()
+        for (p in list) {
+            ids.add(p.id)
+            val suffix = p.id.substringAfter('|')
+            if (!bySuffix.containsKey(suffix)) bySuffix[suffix] = p.id
+        }
+
+        fun remap(key: String): String =
+            if (key in ids) key else (bySuffix[key.substringAfter('|')] ?: key)
+
+        val newFav = favorites.map { remap(it) }.toSet()
+        if (newFav != favorites) {
+            favorites = newFav
+            userData.saveFavorites(newFav)
+        }
+
+        val newOv = HashMap<String, Int>()
+        for ((k, v) in overrides) newOv[remap(k)] = v
+        if (newOv != overrides) {
+            overrides = newOv
+            userData.saveOverrides(newOv)
+        }
+
+        val team = myTeamKey
+        if (team != null && clubs.none { it.key == team }) {
+            val clubName = team.substringAfter('|')
+            val matches = clubs.filter { it.key.substringAfter('|') == clubName }
+            if (matches.size == 1) {
+                myTeamKey = matches[0].key
+                userData.saveTeam(matches[0].key)
+            }
+        }
+    }
+
+    /** Carica un file scelto dall'utente (Excel .xlsx o CSV); se valido sostituisce il database. */
     fun importCsv(uri: Uri) {
         viewModelScope.launch {
-            val list: List<Player>? = withContext(Dispatchers.IO) {
+            importing = true
+            val result: Pair<List<Player>, String?>? = withContext(Dispatchers.IO) {
                 try {
-                    val bytes = appContext.contentResolver.openInputStream(uri)?.use { it.readBytes() }
-                    if (bytes == null) {
-                        null
-                    } else {
-                        val parsed = parseCsv(ByteArrayInputStream(bytes))
-                        if (parsed.isEmpty()) {
-                            null
-                        } else {
-                            customFile().writeBytes(bytes)
-                            parsed
-                        }
-                    }
+                    readUri(uri)
                 } catch (e: Exception) {
                     null
                 }
             }
-            if (list == null) {
+            if (result == null) {
                 importStatus = ImportStatus(false, 0)
             } else {
-                applyData(list, true)
-                importStatus = ImportStatus(true, list.size)
+                applyData(result.first, true, result.second ?: "")
+                importStatus = ImportStatus(true, result.first.size)
             }
+            importing = false
         }
+    }
+
+    private fun readUri(uri: Uri): Pair<List<Player>, String?>? {
+        val bytes = appContext.contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: return null
+        val isXlsx = bytes.size > 4 && bytes[0] == 'P'.code.toByte() && bytes[1] == 'K'.code.toByte()
+
+        var players: List<Player> = emptyList()
+        var version: String? = null
+        if (isXlsx) {
+            val tmp = File(appContext.cacheDir, "import.xlsx")
+            try {
+                tmp.writeBytes(bytes)
+                val r = XlsxReader.read(tmp)
+                players = r.players
+                version = r.version
+            } finally {
+                tmp.delete()
+            }
+        } else {
+            players = parseCsv(ByteArrayInputStream(bytes))
+        }
+        if (players.isEmpty()) return null
+
+        // salvo una copia normalizzata (CSV): i prossimi avvii sono veloci
+        customFile().writeText(playersToCsv(players))
+        userData.saveDbVersion(version ?: "")
+        return Pair(players, version)
     }
 
     /** Torna al database integrato nell'app. */
     fun resetCsv() {
         customFile().delete()
+        userData.saveDbVersion("")
         loadData()
     }
 
